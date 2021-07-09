@@ -2,7 +2,7 @@ $static = true
 
 Gem::Specification.new do |spec|
   spec.name          = 'urbanopt-cli-gems'
-  spec.version       = '0.5.0'
+  spec.version       = '0.6.1'
   spec.authors       = ['Tim Coleman', 'Katherine Fleming']
   spec.email         = ['tim.coleman@nrel.gov','katherine.fleming@nrel.gov']
 
