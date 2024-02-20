@@ -11,5 +11,5 @@ gemspec
 # Specify specific gem source/location (e.g. github branch) for running bundle in this directory
 # This is needed if the version of the gem you want to use is not on rubygems
 
-gem 'urbanopt-cli', '= 0.9.2'
+gem 'urbanopt-cli', '= 0.11.1'
 
