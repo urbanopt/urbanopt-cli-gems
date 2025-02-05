@@ -2,7 +2,7 @@ $static = true
 
 Gem::Specification.new do |spec|
   spec.name          = 'urbanopt-cli-gems'
-  spec.version       = '0.9.2'
+  spec.version       = '1.0.1'
   spec.authors       = ['Tim Coleman', 'Katherine Fleming']
   spec.email         = ['tim.coleman@nrel.gov','katherine.fleming@nrel.gov']
 
@@ -24,5 +24,5 @@ Gem::Specification.new do |spec|
   # development dependencies need not be specified so strictly
   # these will not be enforced by consumers of this spec
   # bundle version is parsed by build_openstudio_gems.rb, specify all three numbers
-  spec.add_development_dependency 'bundler', '= 2.1.4'
+  #spec.add_development_dependency 'bundler', '= 2.1.4'
 end
