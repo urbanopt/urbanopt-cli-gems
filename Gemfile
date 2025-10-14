@@ -12,8 +12,7 @@ gemspec
 # This is needed if the version of the gem you want to use is not on rubygems
 
 # UO utility 
-#gem 'urbanopt-cli', '= 1.0.1'
-gem 'urbanopt-cli', '= 1.0.2', :github => 'urbanopt/urbanopt-cli', :ref => 'env_expansion'
+gem 'urbanopt-cli', '= 1.1.0'
 
 # Openstudio runtime deps
 gem 'openstudio-common-measures', '~> 0.11.1'
