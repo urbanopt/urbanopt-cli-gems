@@ -11,5 +11,16 @@ gemspec
 # Specify specific gem source/location (e.g. github branch) for running bundle in this directory
 # This is needed if the version of the gem you want to use is not on rubygems
 
-gem 'urbanopt-cli', '= 1.1.0'
+# UO utility 
+gem 'urbanopt-cli', '= 1.2.0'
 
+gem 'ruby2_keywords', '~> 0.0.5'
+# Openstudio runtime deps
+gem 'openstudio-common-measures', '~> 0.12.3'
+gem 'openstudio-model-articulation', '~> 0.12.2'
+gem 'openstudio-load-flexibility-measures', '~> 0.11.1'
+gem 'openstudio-ee', '~> 0.12.5'
+gem 'openstudio-calibration', '~> 0.12.2'
+gem 'openstudio-geb', '~> 0.7.0'
+gem 'urbanopt-geojson', '~> 1.1.0'
+gem 'urbanopt-reporting', '~> 1.1.0'
