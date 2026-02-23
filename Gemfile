@@ -14,6 +14,7 @@ gemspec
 # UO utility 
 gem 'urbanopt-cli', '= 1.1.0'
 
+gem 'ruby2_keywords', '~> 0.0.5'
 # Openstudio runtime deps
 gem 'openstudio-common-measures', '~> 0.12.3'
 gem 'openstudio-model-articulation', '~> 0.12.2'
