@@ -1,0 +1,94 @@
+name: Build URBANopt CLI Gems
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - add-workflow
+
+permissions:
+  contents: read
+
+jobs:
+  build-gems:
+    name: ${{ matrix.platform_name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform_name: linux_x86_64
+            runner: ubuntu-24.04
+            ruby_archive: ruby-3.2.2-linux_x86_64.tar.gz
+          - platform_name: linux_arm64
+            runner: ubuntu-24.04-arm
+            ruby_archive: ruby-3.2.2-linux_arm64.tar.gz
+          - platform_name: darwin_arm64
+            runner: macos-14
+            ruby_archive: ruby-3.2.2-darwin_arm64.tar.gz
+          - platform_name: windows_x86_64
+            runner: windows-2022
+            ruby_archive: ruby-3.2.2_win32.tar.gz
+
+    env:
+      RUBY_VERSION: 3.2.2
+      BUNDLER_VERSION: 2.4.10
+      RUBY_S3_BASE_URL: https://urbanopt-cli-resources.s3-us-west-2.amazonaws.com/ruby
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Ruby 3.2.2 archive from S3
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL "${RUBY_S3_BASE_URL}/${{ matrix.ruby_archive }}" -o "${{ matrix.ruby_archive }}"
+
+      - name: Extract Ruby 3.2.2
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -xzf "${{ matrix.ruby_archive }}"
+          test -x ./ruby/bin/ruby
+
+      - name: Build gems with bundled Ruby/Bundler
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./ruby/bin/ruby ./ruby/bin/bundle install --path urbanopt-cli-gems
+
+      - name: Install Bundler into gems folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./ruby/bin/ruby ./ruby/bin/gem install bundler --version "${BUNDLER_VERSION}" --install-dir=urbanopt-cli-gems/ruby/3.2.0/
+
+      - name: Add platform to lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./ruby/bin/ruby ./ruby/bin/bundle lock --add-platform ruby
+
+      - name: Copy Gem metadata into package directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp Gemfile Gemfile.lock urbanopt-cli-gems.gemspec ./urbanopt-cli-gems/
+
+      - name: Create tar archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_DATE="$(date +%Y%m%d)"
+          ARCHIVE_NAME="urbanopt-cli-gems-${BUILD_DATE}-${{ matrix.platform_name }}.tar.gz"
+          tar -czf "${ARCHIVE_NAME}" urbanopt-cli-gems
+          echo "ARCHIVE_NAME=${ARCHIVE_NAME}" >> "$GITHUB_ENV"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCHIVE_NAME }}
+          path: ${{ env.ARCHIVE_NAME }}
+          if-no-files-found: error
