@@ -12,7 +12,7 @@ gemspec
 # This is needed if the version of the gem you want to use is not on rubygems
 
 # UO utility 
-gem 'urbanopt-cli', '= 1.2.0'
+gem 'urbanopt-cli', '= 1.3.0'
 
 gem 'ruby2_keywords', '~> 0.0.5'
 # Openstudio runtime deps

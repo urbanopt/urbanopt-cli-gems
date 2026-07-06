@@ -92,3 +92,59 @@ jobs:
           name: ${{ env.ARCHIVE_NAME }}
           path: ${{ env.ARCHIVE_NAME }}
           if-no-files-found: error
+
+      - name: Prepare Windows runtime Gemfile (comment out urbanopt-cli)
+        if: matrix.platform_name == 'windows_x86_64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp Gemfile Gemfile.windows-runtime.bak
+          sed -Ei "s|^([[:space:]]*gem[[:space:]]+['\"]urbanopt-cli['\"].*)$|# \1|" Gemfile
+
+      - name: Build Windows runtime gems with bundled Ruby/Bundler
+        if: matrix.platform_name == 'windows_x86_64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f Gemfile.lock
+          rm -rf openstudio-runtime-gems
+          ./ruby/bin/ruby ./ruby/bin/bundle install --path openstudio-runtime-gems
+
+      - name: Install Bundler into Windows runtime gems folder
+        if: matrix.platform_name == 'windows_x86_64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./ruby/bin/ruby ./ruby/bin/gem install bundler --version "${BUNDLER_VERSION}" --install-dir=openstudio-runtime-gems/ruby/3.2.0/
+
+      - name: Add platform to lockfile for Windows runtime gems
+        if: matrix.platform_name == 'windows_x86_64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./ruby/bin/ruby ./ruby/bin/bundle lock --add-platform ruby
+
+      - name: Copy metadata into Windows runtime package directory
+        if: matrix.platform_name == 'windows_x86_64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp Gemfile Gemfile.lock urbanopt-cli-gems.gemspec ./openstudio-runtime-gems/
+
+      - name: Create Windows runtime gems tar archive
+        if: matrix.platform_name == 'windows_x86_64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_DATE="$(date +%Y%m%d)"
+          RUNTIME_ARCHIVE_NAME="openstudio-runtime-gems-${BUILD_DATE}-windows.tar.gz"
+          tar -czf "${RUNTIME_ARCHIVE_NAME}" openstudio-runtime-gems
+          echo "RUNTIME_ARCHIVE_NAME=${RUNTIME_ARCHIVE_NAME}" >> "$GITHUB_ENV"
+
+      - name: Upload Windows runtime gems artifact
+        if: matrix.platform_name == 'windows_x86_64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.RUNTIME_ARCHIVE_NAME }}
+          path: ${{ env.RUNTIME_ARCHIVE_NAME }}
+          if-no-files-found: error
