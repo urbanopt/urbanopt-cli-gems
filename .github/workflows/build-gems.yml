@@ -6,9 +6,11 @@ on:
     branches:
       - main
       - add-workflow
+    tags:
+      - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-gems:
@@ -86,12 +88,33 @@ jobs:
           tar -czf "${ARCHIVE_NAME}" urbanopt-cli-gems
           echo "ARCHIVE_NAME=${ARCHIVE_NAME}" >> "$GITHUB_ENV"
 
+      - name: Generate MD5 checksum for tar archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./ruby/bin/ruby -rdigest -e 'f = ARGV[0]; puts "#{Digest::MD5.file(f).hexdigest}  #{f}"' "${ARCHIVE_NAME}" > "${ARCHIVE_NAME}.md5"
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.ARCHIVE_NAME }}
           path: ${{ env.ARCHIVE_NAME }}
           if-no-files-found: error
+
+      - name: Upload MD5 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCHIVE_NAME }}.md5
+          path: ${{ env.ARCHIVE_NAME }}.md5
+          if-no-files-found: error
+
+      - name: Upload tar + md5 to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ env.ARCHIVE_NAME }}
+            ${{ env.ARCHIVE_NAME }}.md5
 
       - name: Prepare Windows runtime Gemfile (comment out urbanopt-cli)
         if: matrix.platform_name == 'windows_x86_64'
@@ -141,6 +164,13 @@ jobs:
           tar -czf "${RUNTIME_ARCHIVE_NAME}" openstudio-runtime-gems
           echo "RUNTIME_ARCHIVE_NAME=${RUNTIME_ARCHIVE_NAME}" >> "$GITHUB_ENV"
 
+      - name: Generate MD5 checksum for Windows runtime tar archive
+        if: matrix.platform_name == 'windows_x86_64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./ruby/bin/ruby -rdigest -e 'f = ARGV[0]; puts "#{Digest::MD5.file(f).hexdigest}  #{f}"' "${RUNTIME_ARCHIVE_NAME}" > "${RUNTIME_ARCHIVE_NAME}.md5"
+
       - name: Upload Windows runtime gems artifact
         if: matrix.platform_name == 'windows_x86_64'
         uses: actions/upload-artifact@v4
@@ -148,3 +178,19 @@ jobs:
           name: ${{ env.RUNTIME_ARCHIVE_NAME }}
           path: ${{ env.RUNTIME_ARCHIVE_NAME }}
           if-no-files-found: error
+
+      - name: Upload Windows runtime gems MD5 artifact
+        if: matrix.platform_name == 'windows_x86_64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.RUNTIME_ARCHIVE_NAME }}.md5
+          path: ${{ env.RUNTIME_ARCHIVE_NAME }}.md5
+          if-no-files-found: error
+
+      - name: Upload Windows runtime tar + md5 to GitHub Release
+        if: matrix.platform_name == 'windows_x86_64' && startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ env.RUNTIME_ARCHIVE_NAME }}
+            ${{ env.RUNTIME_ARCHIVE_NAME }}.md5
