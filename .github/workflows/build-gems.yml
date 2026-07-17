@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-      - add-workflow
     tags:
       - 'v*'
 
